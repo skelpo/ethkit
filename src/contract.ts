@@ -311,13 +311,13 @@ export function Contract(
             } else {
                 // 2+ params: use generic approach — last arg may be overrides
                 method = async (a0: any, a1: any, a2?: any, a3?: any, a4?: any) => {
-                    const args = [a0, a1, a2, a3, a4].slice(0, paramCount + 1);
-                    let callArgs = args;
+                    const allArgs = [a0, a1, a2, a3, a4];
+                    // Check if extra arg after params is an overrides object
+                    const extraArg = allArgs[paramCount];
+                    let callArgs = allArgs.slice(0, paramCount);
                     let overrides: any = {};
-                    const lastArg = args[args.length - 1];
-                    if (lastArg && typeof lastArg === 'object' && ('value' in lastArg || 'gasLimit' in lastArg || 'maxFeePerGas' in lastArg || 'gasPrice' in lastArg || 'nonce' in lastArg)) {
-                        overrides = lastArg;
-                        callArgs = args.slice(0, -1);
+                    if (extraArg && typeof extraArg === 'object' && ('value' in extraArg || 'gasLimit' in extraArg || 'maxFeePerGas' in extraArg || 'gasPrice' in extraArg || 'nonce' in extraArg)) {
+                        overrides = extraArg;
                     }
                     if (wallet) return await contractSend(wallet, address, sig, callArgs, overrides);
                     const result = await contractCall(provider, address, sig, callArgs);
